@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mirue — Прототип ИС (Sprint 1: UI/UX)</title>
+<style>
+  :root {
+    --primary: #818CF8;
+    --primary-hover: #A5B4FC;
+    --primary-soft: rgba(129, 140, 248, 0.14);
+    --accent: #2DD4BF;
+    --accent-hover: #5EEAD4;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --bg: #07090F;
+    --bg-elevated: #0E121B;
+    --surface: #0F1420;
+    --surface-2: #141B2B;
+    --text: #F1F5F9;
+    --text-dim: #CBD5E1;
+    --muted: #94A3B8;
+    --subtle: #64748B;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-light: rgba(148, 163, 184, 0.12);
+    --success: #34D399;
+    --success-bg: rgba(16, 185, 129, 0.14);
+    --danger: #FB7185;
+    --danger-bg: rgba(244, 63, 94, 0.14);
+    --warning: #FBBF24;
+    --warning-bg: rgba(245, 158, 11, 0.14);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.36);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.62);
+    --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    /* Subtle dark geometric financial grid + curve SVG background on every form/card */
+    --form-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M0 60 H120 M60 0 V120' stroke='%2394A3B8' stroke-opacity='0.045' stroke-width='1'/%3E%3Ccircle cx='60' cy='60' r='1' fill='%23818CF8' fill-opacity='0.14'/%3E%3Cpath d='M0 95 L26 78 L52 84 L82 52 L106 58 L120 38' fill='none' stroke='%232DD4BF' stroke-opacity='0.06' stroke-width='1.4'/%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    color-scheme: dark;
+    scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    scrollbar-width: thin;
+  }
+  body {
+    font-family: var(--font);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(99, 102, 241, 0.16), transparent 65%),
+      radial-gradient(ellipse 55% 35% at 88% 12%, rgba(45, 212, 191, 0.10), transparent 60%),
+      radial-gradient(ellipse 45% 35% at 10% 85%, rgba(99, 102, 241, 0.08), transparent 60%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header & Frosted Navigation */
+  .topbar {
+    background: rgba(7, 9, 15, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: var(--text);
+    padding: 0 28px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--border-light);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    color: #fff;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 48%, #2DD4BF 100%);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 800;
+    color: #06080E;
+    box-shadow: 0 0 22px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    letter-spacing: -0.04em;
+  }
+  .sprint-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(129, 140, 248, 0.14);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    color: #C7D2FE;
+    margin-left: 4px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: rgba(15, 20, 32, 0.75);
+    border: 1px solid var(--border-light);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(45, 212, 191, 0.18));
+    border-color: rgba(129, 140, 248, 0.42);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lang-switch {
+    display: inline-flex;
+    background: rgba(15, 20, 32, 0.9);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .lang-btn.active {
+    background: rgba(45, 212, 191, 0.2);
+    color: var(--accent-hover);
+    box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.35);
+  }
+
+  .user-chip {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 20, 32, 0.85);
+    border: 1px solid var(--border-light);
+  }
+
+  /* Main Container with anchored min/max constraints */
+  .app-main {
+    max-width: 1340px;
+    min-width: 320px;
+    margin: 0 auto;
+    padding: 26px 28px 48px;
+  }
+
+  .screen { display: none; animation: fadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Form / Card Surface with Background Image */
+  .form-card {
+    background-color: rgba(15, 20, 32, 0.84);
+    background-image: var(--form-bg);
+    background-repeat: repeat;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .form-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-light);
+    flex-wrap: wrap;
+  }
+  .form-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .form-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .form-size-hint {
+    font-size: 11px;
+    color: var(--accent-hover);
+    background: rgba(45, 212, 191, 0.1);
+    border: 1px solid rgba(45, 212, 191, 0.24);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Auth screen constraints */
+  .auth-wrap {
+    max-width: 470px;
+    min-width: 320px;
+    margin: 34px auto;
+  }
+
+  /* KPI Grid — Elevated Glow Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface-2);
+    background-image: var(--form-bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #6366F1, #818CF8 60%, transparent);
+    opacity: 0.9;
+  }
+  .kpi-card.accent::before {
+    background: linear-gradient(90deg, #10B981, #2DD4BF 60%, transparent);
+  }
+  .kpi-card.warning::before {
+    background: linear-gradient(90deg, #F59E0B, #FBBF24 60%, transparent);
+  }
+  .kpi-card.danger::before {
+    background: linear-gradient(90deg, #F43F5E, #FB7185 60%, transparent);
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(148, 163, 184, 0.28);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.01em;
+  }
+  .kpi-value {
+    font-size: 27px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 8px;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    margin-top: 6px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub.pos { color: var(--success); font-weight: 600; }
+  .kpi-sub.neg { color: var(--danger); font-weight: 600; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.16s ease;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366F1, #4F46E5);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+  .btn-accent {
+    background: linear-gradient(135deg, #10B981, #2DD4BF);
+    color: #041310;
+    box-shadow: 0 4px 18px rgba(45, 212, 191, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .btn-accent:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .btn-outline {
+    background: rgba(20, 27, 43, 0.9);
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.38);
+    color: #fff;
+  }
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: rgba(244, 63, 94, 0.35);
+    color: var(--danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(244, 63, 94, 0.24);
+  }
+  .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+  .btn-icon { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+
+  /* Form Controls & Highlights */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px 20px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; position: relative; }
+  .field.span-2 { grid-column: span 2; }
+  @media (max-width: 680px) { .field.span-2 { grid-column: span 1; } }
+
+  .field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .req-star { color: var(--danger); font-weight: 700; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--text);
+    background: rgba(9, 13, 22, 0.92);
+    transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+  }
+  input::placeholder, textarea::placeholder { color: var(--subtle); }
+  select option { background: #0F1420; color: var(--text); }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18);
+    background: rgba(11, 16, 28, 1);
+  }
+  input.is-valid, select.is-valid {
+    border-color: rgba(52, 211, 153, 0.72);
+    background: rgba(16, 185, 129, 0.06);
+  }
+  input.is-invalid, select.is-invalid {
+    border-color: rgba(251, 113, 133, 0.85);
+    background: rgba(244, 63, 94, 0.09);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14);
+  }
+  input.is-dirty {
+    border-color: rgba(251, 191, 36, 0.8);
+    background: rgba(245, 158, 11, 0.08);
+  }
+  input:disabled, select:disabled, textarea:disabled,
+  input[readonly], textarea[readonly] {
+    background: rgba(15, 20, 32, 0.55);
+    color: var(--subtle);
+    border-color: var(--border-light);
+    cursor: not-allowed;
+  }
+
+  .field-error {
+    font-size: 11.5px;
+    color: var(--danger);
+    font-weight: 500;
+    min-height: 15px;
+  }
+  .field-hint {
+    font-size: 11.5px;
+    color: var(--subtle);
+  }
+
+  /* Lookup Input Group */
+  .lookup-group { display: flex; gap: 0; }
+  .lookup-group input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .lookup-btn {
+    border: 1px solid var(--border);
+    border-left: none;
+    background: rgba(129, 140, 248, 0.14);
+    color: var(--primary-hover);
+    padding: 0 13px;
+    border-top-right-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .lookup-btn:hover:not(:disabled) { background: rgba(129, 140, 248, 0.25); color: #fff; }
+  .lookup-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Predictive Autocomplete */
+  .autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #101626;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    z-index: 60;
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+    margin-top: -12px;
+  }
+  .autocomplete-list.open { display: block; }
+  .ac-item {
+    padding: 9px 13px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.12s;
+  }
+  .ac-item:hover { background: var(--accent-soft); }
+  .ac-item .ac-meta { color: var(--muted); font-size: 11.5px; }
+
+  /* Tooltips */
+  .tip {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: var(--text-dim);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: help;
+    position: relative;
+  }
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 140%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0B0F1A;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    padding: 8px 11px;
+    border-radius: 8px;
+    width: 240px;
+    white-space: normal;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    box-shadow: var(--shadow-lg);
+    z-index: 90;
+  }
+  .tip:hover::after { opacity: 1; }
+
+  /* Validation Summary Banner */
+  .val-banner {
+    display: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .val-banner.error {
+    display: block;
+    background: var(--danger-bg);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    color: #FECDD3;
+  }
+  .val-banner.success {
+    display: block;
+    background: var(--success-bg);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #A7F3D0;
+  }
+  .val-banner ul { margin: 6px 0 0 18px; }
+
+  /* Toolbar & Search */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .toolbar-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .search-input { width: 250px; min-width: 180px; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: rgba(9, 13, 22, 0.72);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: rgba(20, 27, 43, 0.95);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s, background 0.15s;
+  }
+  thead th:hover { background: rgba(30, 41, 59, 0.85); color: #fff; }
+  thead th .sort-ind { margin-left: 4px; font-size: 10px; color: var(--subtle); }
+  thead th.sorted .sort-ind { color: var(--accent); }
+  thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+    color: var(--text-dim);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.14s ease; }
+  tbody tr:hover { background: rgba(129, 140, 248, 0.07); }
+  tbody tr.selected { background: rgba(45, 212, 191, 0.11); }
+  tbody td strong, tbody td b { color: #fff; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    border: 1px solid transparent;
+  }
+  .b-stock { background: rgba(129, 140, 248, 0.16); color: #C7D2FE; border-color: rgba(129, 140, 248, 0.3); }
+  .b-bond  { background: rgba(52, 211, 153, 0.15); color: #6EE7B7; border-color: rgba(52, 211, 153, 0.28); }
+  .b-etf   { background: rgba(56, 189, 248, 0.15); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.28); }
+  .b-ofz   { background: rgba(251, 191, 36, 0.14); color: #FCD34D; border-color: rgba(251, 191, 36, 0.28); }
+  .b-pos { color: var(--success); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .b-neg { color: var(--danger); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Tabs with Lazy Loading */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: #fff; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-status {
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.14);
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .tab-status.loaded {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    border: 1px solid rgba(45, 212, 191, 0.28);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .lazy-loader {
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(148, 163, 184, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ReadOnly Toggle */
+  .toggle-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary-hover);
+    background: var(--primary-soft);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .toggle-wrap input { width: auto; accent-color: var(--accent); cursor: pointer; }
+
+  /* Two-column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Charts */
+  .chart-box {
+    background: rgba(9, 13, 22, 0.72);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Modal Lookup */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 12, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background-color: var(--surface);
+    background-image: var(--form-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    min-width: 300px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 16px 20px;
+    background: rgba(20, 27, 43, 0.95);
+    border-bottom: 1px solid var(--border-light);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+  }
+  .modal-body { padding: 18px 20px; }
+  .lookup-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 13px;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: rgba(9, 13, 22, 0.75);
+    color: var(--text);
+    transition: all 0.14s ease;
+  }
+  .lookup-item:hover {
+    border-color: rgba(45, 212, 191, 0.45);
+    background: var(--accent-soft);
+  }
+  .lookup-key { font-weight: 700; color: var(--accent-hover); font-size: 12.5px; }
+
+  /* Master-Detail portfolio selector */
+  .portfolio-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .p-pill {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(9, 13, 22, 0.75);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .p-pill:hover { border-color: rgba(148, 163, 184, 0.36); color: #fff; }
+  .p-pill.active {
+    border-color: rgba(45, 212, 191, 0.48);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(45, 212, 191, 0.2));
+    color: #fff;
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.14);
+  }
+
+  /* Compare checkboxes */
+  .compare-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .c-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(9, 13, 22, 0.75);
+    color: var(--text-dim);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .c-chip input { width: auto; accent-color: var(--accent); }
+  .c-chip.checked {
+    border-color: rgba(45, 212, 191, 0.5);
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+
+  .footer-bar {
+    text-align: center;
+    font-size: 12px;
+    color: var(--subtle);
+    padding: 20px 16px;
+    border-top: 1px solid var(--border-light);
+    margin-top: 24px;
+  }
+  .actions-cell { display: flex; gap: 6px; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .topbar { height: auto; padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+    .app-main { padding: 18px 14px 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">m</div>
+    <span data-i18n="brandName">mirue</span>
+    <span class="sprint-pill">Sprint 1 · UI/UX</span>
+  </div>
+
+  <nav class="nav-links" aria-label="Primary navigation">
+    <button class="nav-btn active" data-screen="portfolio" data-i18n="navPortfolio">Портфель</button>
+    <button class="nav-btn" data-screen="assets" data-i18n="navAssets">Реестр активов</button>
+    <button class="nav-btn" data-screen="card" data-i18n="navCard">Карточка актива</button>
+    <button class="nav-btn" data-screen="analytics" data-i18n="navAnalytics">Аналитика риска</button>
+    <button class="nav-btn" data-screen="auth" data-i18n="navAuth">Вход / Регистрация</button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="ru">RU</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+    <div class="user-chip">
+      <span>👤</span>
+      <span id="userLabel">Кулиш А. (И-2-24)</span>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <!-- ==================== SCREEN 1: PORTFOLIO (MASTER-DETAIL) ==================== -->
+  <section id="screen-portfolio" class="screen active">
+    <div class="form-card">
+      <div class="form-header">
+        <div>
+          <div class="form-title" data-i18n="pfTitle">Обзор инвестиционного портфеля</div>
+          <div class="form-subtitle" data-i18n="pfSub">Мастер-форма «Портфель» → детейл «Позиции активов» (кликните по портфелю для фильтрации)</div>
+        </div>
+        <span class="form-size-hint">min: 320px · max: 1320px · Grid Anchor</span>
+      </div>
+
+      <div class="portfolio-pills" id="portfolioPills"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><span data-i18n="kpiTotalValue">Стоимость портфеля</span> <span class="tip" data-tip="Суммарная рыночная стоимость всех активных позиций выбранного портфеля">?</span></div>
+          <div class="kpi-value" id="kpiTotal">0 ₽</div>
+          <div class="kpi-sub pos" id="kpiProfit">+0.0% к цене покупки</div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-label"><span data-i18n="kpiReturn">Ожидаемая доходность</span> <span class="tip" data-tip="Средневзвешенная годовая доходность активов в портфеле">?</span></div>
+          <div class="kpi-value" id="kpiReturn">0.0%</div>
+          <div class="kpi-sub" data-i18n="kpiPeriod">Период анализа: 12 мес.</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-label"><span data-i18n="kpiVol">Волатильность (σ)</span> <span class="tip" data-tip="Стандартное отклонение доходности — чем выше значение, тем сильнее колебания стоимости">?</span></div>
+          <div class="kpi-value" id="kpiVol">0.0%</div>
+          <div class="kpi-sub" data-i18n="kpiRiskLevel">Умеренный профиль риска</div>
+        </div>
+        <div class="kpi-card danger">
+          <div class="kpi-label"><span data-i18n="kpiVar">Исторический VaR (95%)</span> <span class="tip" data-tip="Пороговый убыток за месяц, который не превышался в 95% исторических наблюдений">?</span></div>
+          <div class="kpi-value" id="kpiVar">0.0%</div>
+          <div class="kpi-sub" id="kpiMdd">Max Drawdown: 0.0%</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-box">
+          <div class="chart-title" data-i18n="chartDynamics">Динамика стоимости портфеля (12 мес., тыс. ₽)</div>
+          <svg id="portfolioLineChart" viewBox="0 0 600 220" width="100%" height="220"></svg>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title" data-i18n="chartStructure">Структура портфеля по типам активов</div>
+          <svg id="portfolioPieChart" viewBox="0 0 380 220" width="100%" height="220"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-header">
+        <div>
+          <div class="form-title" style="font-size:16px;" data-i18n="detailPositions">Детейл: позиции выбранного портфеля</div>
+          <div class="form-subtitle" data-i18n="detailPositionsSub">Выберите строку для перехода к карточке актива и истории котировок</div>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-accent btn-sm" onclick="openNewAsset()" data-i18n="btnAddAsset">+ Добавить актив</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()" data-i18n="btnExport">↓ Экспорт CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="portfolioTable">
+          <thead>
+            <tr>
+              <th data-i18n="colTicker">Тикер</th>
+              <th data-i18n="colName">Наименование</th>
+              <th data-i18n="colType">Тип</th>
+              <th class="num" data-i18n="colQty">Кол-во</th>
+              <th class="num" data-i18n="colCurPrice">Тек. цена</th>
+              <th class="num" data-i18n="colValue">Стоимость</th>
+              <th class="num" data-i18n="colPnl">Доходность</th>
+              <th data-i18n="colActions">Действия</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: ASSETS REGISTRY (SORT, SEARCH, LOOKUP) ==================== -->
+  <section id="screen-assets" class="screen">
+    <div class="form-card">
+      <div class="form-header">
+        <div>
+          <div class="form-title" data-i18n="assetsTitle">Реестр инвестиционных активов</div>
+          <div class="form-subtitle" data-i18n="assetsSub">Предиктивный поиск, фильтрация по типу/портфелю, сортировка столбцов и быстрые действия</div>
+        </div>
+        <span class="form-size-hint">min: 320px · max: 1320px · Sortable List</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <div class="field" style="margin:0;">
+            <input type="text" id="assetSearch" class="search-input" placeholder="Поиск по тикеру или названию..." autocomplete="off">
+            <div class="autocomplete-list" id="searchAutocomplete"></div>
+          </div>
+          <select id="filterType" style="width:165px;">
+            <option value="" data-i18n="allTypes">Все типы активов</option>
+            <option value="stock" data-i18n="typeStock">Акция</option>
+            <option value="bond" data-i18n="typeBond">Облигация</option>
+            <option value="etf" data-i18n="typeEtf">ETF / БПИФ</option>
+            <option value="ofz" data-i18n="typeOfz">ОФЗ</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="resetFilters()" data-i18n="btnReset">Сброс</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-accent btn-sm" onclick="openNewAsset()" data-i18n="btnAddAsset">+ Добавить актив</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()" data-i18n="btnExport">↓ Экспорт CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="assetsTable">
+          <thead>
+            <tr>
+              <th data-sort="ticker"><span data-i18n="colTicker">Тикер</span><span class="sort-ind">▲▼</span></th>
+              <th data-sort="name"><span data-i18n="colName">Наименование</span><span class="sort-ind">▲▼</span></th>
+              <th data-sort="type"><span data-i18n="colType">Тип</span><span class="sort-ind">▲▼</span></th>
+              <th data-sort="portfolio"><span data-i18n="colPortfolio">Портфель</span><span class="sort-ind">▲▼</span></th>
+              <th class="num" data-sort="qty"><span data-i18n="colQty">Кол-во</span><span class="sort-ind">▲▼</span></th>
+              <th class="num" data-sort="buyPrice"><span data-i18n="colBuyPrice">Цена покупки</span><span class="sort-ind">▲▼</span></th>
+              <th class="num" data-sort="curPrice"><span data-i18n="colCurPrice">Тек. цена</span><span class="sort-ind">▲▼</span></th>
+              <th class="num" data-sort="vol"><span data-i18n="colVol">Волатильность</span><span class="sort-ind">▲▼</span></th>
+              <th data-i18n="colActions">Действия</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: ASSET CARD (VALIDATION, READONLY, LOOKUP, LAZY TABS) ==================== -->
+  <section id="screen-card" class="screen">
+    <div class="form-card" style="max-width:980px; margin:0 auto 18px;">
+      <div class="form-header">
+        <div>
+          <div class="form-title" id="cardHeading" data-i18n="cardTitle">Карточка инвестиционного актива</div>
+          <div class="form-subtitle" data-i18n="cardSub">Подсветка полей, лукапы, предиктивный ввод, режим ReadOnly, двухэтапная валидация и вкладки с ленивой загрузкой</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label class="toggle-wrap" title="Переключает форму между просмотром и редактированием">
+            <input type="checkbox" id="readonlyToggle">
+            <span data-i18n="lblReadOnly">Режим ReadOnly</span>
+          </label>
+          <span class="form-size-hint">min: 340px · max: 980px</span>
+        </div>
+      </div>
+
+      <div class="tabs" id="cardTabs">
+        <button class="tab-btn active" data-tab="main">
+          <span data-i18n="tabMain">Основные данные</span>
+          <span class="tab-status loaded" id="status-main">OK</span>
+        </button>
+        <button class="tab-btn" data-tab="ops">
+          <span data-i18n="tabOps">Операции</span>
+          <span class="tab-status" id="status-ops" data-i18n="statusLazy">Не загружено</span>
+        </button>
+        <button class="tab-btn" data-tab="history">
+          <span data-i18n="tabHistory">История котировок</span>
+          <span class="tab-status" id="status-history" data-i18n="statusLazy">Не загружено</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Main Asset Form -->
+      <div class="tab-panel active" id="tab-main">
+        <div id="assetValBanner" class="val-banner" role="alert"></div>
+
+        <form id="assetForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fTicker"><span data-i18n="lblTicker">Тикер актива</span> <span class="req-star">*</span> <span class="tip" data-tip="Уникальный биржевой код, 2–15 латинских символов/цифр, например SBER или OFZ-26238">?</span></label>
+              <input type="text" id="fTicker" placeholder="SBER" autocomplete="off" required>
+              <div class="autocomplete-list" id="tickerAutocomplete"></div>
+              <div class="field-error" id="err-fTicker"></div>
+            </div>
+
+            <div class="field">
+              <label for="fName"><span data-i18n="lblName">Наименование</span> <span class="req-star">*</span></label>
+              <input type="text" id="fName" placeholder="Сбербанк (об.)" required>
+              <div class="field-error" id="err-fName"></div>
+            </div>
+
+            <div class="field">
+              <label for="fType"><span data-i18n="lblType">Тип актива (Lookup)</span> <span class="req-star">*</span> <span class="tip" data-tip="Поиск значения в справочнике типов активов по ключу">?</span></label>
+              <div class="lookup-group">
+                <input type="text" id="fTypeDisplay" readonly placeholder="Выберите тип..." required>
+                <button type="button" class="lookup-btn" id="btnLookupType" onclick="openLookup('type')" title="Открыть справочник">🔍</button>
+              </div>
+              <input type="hidden" id="fType">
+              <div class="field-error" id="err-fType"></div>
+            </div>
+
+            <div class="field">
+              <label for="fPortfolio"><span data-i18n="lblPortfolio">Портфель (Lookup)</span> <span class="req-star">*</span></label>
+              <div class="lookup-group">
+                <input type="text" id="fPortfolioDisplay" readonly placeholder="Выберите портфель..." required>
+                <button type="button" class="lookup-btn" id="btnLookupPortfolio" onclick="openLookup('portfolio')" title="Открыть справочник">🔍</button>
+              </div>
+              <input type="hidden" id="fPortfolio">
+              <div class="field-error" id="err-fPortfolio"></div>
+            </div>
+
+            <div class="field">
+              <label for="fCurrency"><span data-i18n="lblCurrency">Валюта (Lookup)</span> <span class="req-star">*</span></label>
+              <div class="lookup-group">
+                <input type="text" id="fCurrency" readonly value="RUB" required>
+                <button type="button" class="lookup-btn" id="btnLookupCurrency" onclick="openLookup('currency')" title="Открыть справочник">🔍</button>
+              </div>
+              <div class="field-error" id="err-fCurrency"></div>
+            </div>
+
+            <div class="field">
+              <label for="fDate"><span data-i18n="lblDate">Дата покупки</span> <span class="req-star">*</span></label>
+              <input type="date" id="fDate" required>
+              <div class="field-error" id="err-fDate"></div>
+            </div>
+
+            <div class="field">
+              <label for="fQty"><span data-i18n="lblQty">Количество, шт.</span> <span class="req-star">*</span></label>
+              <input type="number" id="fQty" min="1" step="1" placeholder="100" required>
+              <div class="field-error" id="err-fQty"></div>
+            </div>
+
+            <div class="field">
+              <label for="fBuyPrice"><span data-i18n="lblBuyPrice">Цена покупки</span> <span class="req-star">*</span></label>
+              <input type="number" id="fBuyPrice" min="0.01" step="0.01" placeholder="280.50" required>
+              <div class="field-error" id="err-fBuyPrice"></div>
+            </div>
+
+            <div class="field">
+              <label for="fCurPrice"><span data-i18n="lblCurPrice">Текущая цена</span> <span class="req-star">*</span></label>
+              <input type="number" id="fCurPrice" min="0.01" step="0.01" placeholder="312.40" required>
+              <div class="field-error" id="err-fCurPrice"></div>
+            </div>
+
+            <div class="field span-2">
+              <label for="fNote" data-i18n="lblNote">Комментарий аналитика</label>
+              <textarea id="fNote" rows="2" placeholder="Обоснование позиции и ожидаемый горизонт инвестирования..."></textarea>
+              <div class="field-hint" data-i18n="hintValidation">Этап 1: проверка при вводе/уходе с поля · Этап 2: проверка бизнес-правил при сохранении.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="switchScreen('assets')" data-i18n="btnCancel">Отмена</button>
+            <button type="submit" class="btn btn-accent" id="btnSaveAsset" data-i18n="btnSave">Сохранить актив</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: Operations (Lazy Loaded Detail) -->
+      <div class="tab-panel" id="tab-ops">
+        <div id="opsContent"></div>
+      </div>
+
+      <!-- TAB 3: Price History (Lazy Loaded Detail) -->
+      <div class="tab-panel" id="tab-history">
+        <div id="historyContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: RISK ANALYTICS & COMPARISON ==================== -->
+  <section id="screen-analytics" class="screen">
+    <div class="form-card">
+      <div class="form-header">
+        <div>
+          <div class="form-title" data-i18n="anTitle">Сравнительный анализ показателей риска</div>
+          <div class="form-subtitle" data-i18n="anSub">Выберите минимум 2 актива для расчёта и сопоставления по единой методике (период: 12 мес., уровень доверия VaR: 95%)</div>
+        </div>
+        <div class="toolbar-group">
+          <select id="varConfidence" style="width:140px;" onchange="renderAnalytics()">
+            <option value="95">VaR 95%</option>
+            <option value="99">VaR 99%</option>
+          </select>
+          <span class="form-size-hint">Risk Analytics</span>
+        </div>
+      </div>
+
+      <div id="analyticsBanner" class="val-banner"></div>
+      <div class="compare-chips" id="compareChips"></div>
+
+      <div class="two-col" style="margin-bottom:16px;">
+        <div class="chart-box">
+          <div class="chart-title" data-i18n="chartVolComp">Сравнение волатильности и Max Drawdown (%)</div>
+          <svg id="riskBarChart" viewBox="0 0 600 230" width="100%" height="230"></svg>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title" data-i18n="chartReturnRisk">Соотношение «Риск / Доходность»</div>
+          <svg id="riskScatterChart" viewBox="0 0 420 230" width="100%" height="230"></svg>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="analyticsTable">
+          <thead>
+            <tr>
+              <th data-i18n="colTicker">Тикер</th>
+              <th data-i18n="colType">Тип</th>
+              <th class="num"><span data-i18n="colAvgRet">Ср. доходность</span> <span class="tip" data-tip="Среднегодовая доходность по ряду исторических котировок">?</span></th>
+              <th class="num"><span data-i18n="colVol">Волатильность (σ)</span> <span class="tip" data-tip="Стандартное отклонение доходности за период">?</span></th>
+              <th class="num"><span data-i18n="colMdd">Max Drawdown</span> <span class="tip" data-tip="Наибольшее падение от предыдущего пика до минимума">?</span></th>
+              <th class="num"><span data-i18n="colVar">Исторический VaR</span> <span class="tip" data-tip="Пороговый месячный убыток при заданном уровне доверия">?</span></th>
+              <th class="num"><span data-i18n="colSharpe">Коэфф. Шарпа</span> <span class="tip" data-tip="Избыточная доходность на единицу риска (чем выше, тем лучше)">?</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 5: AUTH (LOGIN / REGISTER) ==================== -->
+  <section id="screen-auth" class="screen">
+    <div class="auth-wrap">
+      <div class="form-card">
+        <div class="form-header" style="margin-bottom:14px;">
+          <div>
+            <div class="form-title" data-i18n="authTitle">Вход в систему «mirue»</div>
+            <div class="form-subtitle" data-i18n="authSub">Демонстрация локализации и двухэтапной валидации обязательных полей</div>
+          </div>
+          <span class="form-size-hint">320–480px</span>
+        </div>
+
+        <div class="tabs" style="margin-bottom:14px;">
+          <button class="tab-btn active" id="authTabLogin" onclick="setAuthMode('login')" data-i18n="tabLogin">Вход</button>
+          <button class="tab-btn" id="authTabReg" onclick="setAuthMode('register')" data-i18n="tabRegister">Регистрация</button>
+        </div>
+
+        <div id="authBanner" class="val-banner"></div>
+
+        <form id="authForm" novalidate>
+          <div class="field" id="authNameField" style="display:none; margin-bottom:12px;">
+            <label for="aName"><span data-i18n="lblFullName">Имя и фамилия</span> <span class="req-star">*</span></label>
+            <input type="text" id="aName" placeholder="Артем Кулиш">
+            <div class="field-error" id="err-aName"></div>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="aEmail"><span data-i18n="lblEmail">Электронная почта</span> <span class="req-star">*</span></label>
+            <input type="email" id="aEmail" placeholder="investor@example.com" required>
+            <div class="field-error" id="err-aEmail"></div>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="aPass"><span data-i18n="lblPassword">Пароль</span> <span class="req-star">*</span> <span class="tip" data-tip="Минимум 8 символов, хотя бы одна цифра">?</span></label>
+            <input type="password" id="aPass" placeholder="••••••••" required>
+            <div class="field-error" id="err-aPass"></div>
+          </div>
+
+          <div class="field" id="authConfirmField" style="display:none; margin-bottom:14px;">
+            <label for="aPass2"><span data-i18n="lblPasswordConfirm">Подтверждение пароля</span> <span class="req-star">*</span></label>
+            <input type="password" id="aPass2" placeholder="••••••••">
+            <div class="field-error" id="err-aPass2"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" id="authSubmitBtn" data-i18n="btnSignIn">Войти в кабинет</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- LOOKUP MODAL -->
+<div class="modal-backdrop" id="lookupModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="lookupModalTitle">Справочник</span>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="closeLookup()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="lookupSearch" placeholder="Поиск по ключу или названию..." style="margin-bottom:12px;" oninput="renderLookupList()">
+      <div id="lookupList"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer-bar">
+  <span data-i18n="footerText">Прототип ИС «mirue» · Стек: Java / Spring Boot / PostgreSQL / HTML+CSS+JS (ЛР №4) · Sprint 1: UI/UX (ЛР №8) · Кулиш Артем, И-2-24</span>
+</footer>
+
+<script>
+// ===================== DATA & I18N =====================
+const I18N = {
+  ru: {
+    brandName: "mirue",
+    navPortfolio: "Портфель", navAssets: "Реестр активов", navCard: "Карточка актива",
+    navAnalytics: "Аналитика риска", navAuth: "Вход / Регистрация",
+    pfTitle: "Обзор инвестиционного портфеля",
+    pfSub: "Мастер-форма «Портфель» → детейл «Позиции активов» (кликните по портфелю для фильтрации)",
+    kpiTotalValue: "Стоимость портфеля", kpiReturn: "Ожидаемая доходность",
+    kpiPeriod: "Период анализа: 12 мес.", kpiVol: "Волатильность (σ)",
+    kpiRiskLevel: "Умеренный профиль риска", kpiVar: "Исторический VaR (95%)",
+    chartDynamics: "Динамика стоимости портфеля (12 мес., тыс. ₽)",
+    chartStructure: "Структура портфеля по типам активов",
+    detailPositions: "Детейл: позиции выбранного портфеля",
+    detailPositionsSub: "Выберите строку для перехода к карточке актива и истории котировок",
+    btnAddAsset: "+ Добавить актив", btnExport: "↓ Экспорт CSV", btnReset: "Сброс",
+    btnCancel: "Отмена", btnSave: "Сохранить актив", btnSignIn: "Войти в кабинет", btnRegister: "Создать аккаунт",
+    colTicker: "Тикер", colName: "Наименование", colType: "Тип", colPortfolio: "Портфель",
+    colQty: "Кол-во", colBuyPrice: "Цена покупки", colCurPrice: "Тек. цена",
+    colValue: "Стоимость", colPnl: "Доходность", colVol: "Волатильность", colActions: "Действия",
+    colAvgRet: "Ср. доходность", colMdd: "Max Drawdown", colVar: "Исторический VaR", colSharpe: "Коэфф. Шарпа",
+    assetsTitle: "Реестр инвестиционных активов",
+    assetsSub: "Предиктивный поиск, фильтрация по типу, сортировка столбцов и быстрые действия",
+    allTypes: "Все типы активов", typeStock: "Акция", typeBond: "Облигация", typeEtf: "ETF / БПИФ", typeOfz: "ОФЗ",
+    cardTitle: "Карточка инвестиционного актива",
+    cardSub: "Подсветка полей, лукапы, предиктивный ввод, режим ReadOnly, двухэтапная валидация и вкладки с ленивой загрузкой",
+    lblReadOnly: "Режим ReadOnly", tabMain: "Основные данные", tabOps: "Операции", tabHistory: "История котировок",
+    statusLazy: "Не загружено", statusLoaded: "Кэш OK", statusLoading: "Загрузка...",
+    lblTicker: "Тикер актива", lblName: "Наименование", lblType: "Тип актива (Lookup)",
+    lblPortfolio: "Портфель (Lookup)", lblCurrency: "Валюта (Lookup)", lblDate: "Дата покупки",
+    lblQty: "Количество, шт.", lblBuyPrice: "Цена покупки", lblCurPrice: "Текущая цена",
+    lblNote: "Комментарий аналитика",
+    hintValidation: "Этап 1: проверка при вводе/уходе с поля · Этап 2: проверка бизнес-правил при сохранении.",
+    anTitle: "Сравнительный анализ показателей риска",
+    anSub: "Выберите минимум 2 актива для расчёта и сопоставления по единой методике (период: 12 мес.)",
+    chartVolComp: "Сравнение волатильности и Max Drawdown (%)",
+    chartReturnRisk: "Соотношение «Риск / Доходность»",
+    authTitle: "Вход в систему «mirue»",
+    authSub: "Демонстрация локализации и двухэтапной валидации обязательных полей",
+    tabLogin: "Вход", tabRegister: "Регистрация",
+    lblFullName: "Имя и фамилия", lblEmail: "Электронная почта", lblPassword: "Пароль", lblPasswordConfirm: "Подтверждение пароля",
+    footerText: "Прототип ИС «mirue» · Стек: Java / Spring Boot / PostgreSQL / HTML+CSS+JS (ЛР №4) · Sprint 1: UI/UX (ЛР №8) · Кулиш Артем, И-2-24",
+    allPortfolios: "Все портфели"
+  },
+  en: {
+    brandName: "mirue",
+    navPortfolio: "Portfolio", navAssets: "Assets Registry", navCard: "Asset Card",
+    navAnalytics: "Risk Analytics", navAuth: "Sign In / Register",
+    pfTitle: "Investment Portfolio Overview",
+    pfSub: "Master form «Portfolio» → detail «Asset Positions» (click a portfolio to filter)",
+    kpiTotalValue: "Portfolio Value", kpiReturn: "Expected Return",
+    kpiPeriod: "Analysis window: 12 mo.", kpiVol: "Volatility (σ)",
+    kpiRiskLevel: "Moderate risk profile", kpiVar: "Historical VaR (95%)",
+    chartDynamics: "Portfolio Value Dynamics (12 mo., k RUB)",
+    chartStructure: "Portfolio Allocation by Asset Type",
+    detailPositions: "Detail: selected portfolio positions",
+    detailPositionsSub: "Select a row to open the asset card and price history",
+    btnAddAsset: "+ Add Asset", btnExport: "↓ Export CSV", btnReset: "Reset",
+    btnCancel: "Cancel", btnSave: "Save Asset", btnSignIn: "Sign In", btnRegister: "Create Account",
+    colTicker: "Ticker", colName: "Asset Name", colType: "Type", colPortfolio: "Portfolio",
+    colQty: "Qty", colBuyPrice: "Buy Price", colCurPrice: "Cur. Price",
+    colValue: "Value", colPnl: "Return", colVol: "Volatility", colActions: "Actions",
+    colAvgRet: "Avg. Return", colMdd: "Max Drawdown", colVar: "Historical VaR", colSharpe: "Sharpe Ratio",
+    assetsTitle: "Investment Assets Registry",
+    assetsSub: "Predictive search, type filter, sortable columns, and row actions",
+    allTypes: "All asset types", typeStock: "Stock", typeBond: "Bond", typeEtf: "ETF / Fund", typeOfz: "Gov. Bond (OFZ)",
+    cardTitle: "Investment Asset Card",
+    cardSub: "Field highlights, lookups, predictive input, ReadOnly mode, 2-stage validation & lazy tabs",
+    lblReadOnly: "ReadOnly Mode", tabMain: "General", tabOps: "Operations", tabHistory: "Price History",
+    statusLazy: "Not loaded", statusLoaded: "Cached", statusLoading: "Loading...",
+    lblTicker: "Asset Ticker", lblName: "Name", lblType: "Asset Type (Lookup)",
+    lblPortfolio: "Portfolio (Lookup)", lblCurrency: "Currency (Lookup)", lblDate: "Purchase Date",
+    lblQty: "Quantity", lblBuyPrice: "Buy Price", lblCurPrice: "Current Price",
+    lblNote: "Analyst Note",
+    hintValidation: "Stage 1: live field validation · Stage 2: business-rule validation on save.",
+    anTitle: "Comparative Risk Metrics Analysis",
+    anSub: "Select at least 2 assets for unified comparison (window: 12 mo.)",
+    chartVolComp: "Volatility vs. Max Drawdown (%)",
+    chartReturnRisk: "Risk / Return Scatter",
+    authTitle: "Sign In to mirue",
+    authSub: "Localization and two-stage required-field validation demo",
+    tabLogin: "Sign In", tabRegister: "Register",
+    lblFullName: "Full Name", lblEmail: "Email Address", lblPassword: "Password", lblPasswordConfirm: "Confirm Password",
+    footerText: "mirue IS Prototype · Stack: Java / Spring Boot / PostgreSQL / HTML+CSS+JS (Lab 4) · Sprint 1: UI/UX (Lab 8) · Kulish Artem, I-2-24",
+    allPortfolios: "All Portfolios"
+  }
+};
+
+const LOOKUPS = {
+  type: [
+    { key: "stock", label_ru: "Акция", label_en: "Stock", desc: "Долевая ценная бумага" },
+    { key: "bond", label_ru: "Облигация", label_en: "Corporate Bond", desc: "Корпоративный долг" },
+    { key: "ofz", label_ru: "ОФЗ", label_en: "OFZ Gov. Bond", desc: "Государственная облигация РФ" },
+    { key: "etf", label_ru: "ETF / БПИФ", label_en: "ETF / Index Fund", desc: "Биржевой индексный фонд" }
+  ],
+  portfolio: [
+    { key: "main", label_ru: "Основной рост", label_en: "Core Growth", desc: "Сбалансированный портфель акций и ETF" },
+    { key: "cons", label_ru: "Консервативный", label_en: "Conservative", desc: "ОФЗ и надёжные облигации" },
+    { key: "div", label_ru: "Дивидендный", label_en: "Dividend", desc: "Фокус на стабильные выплаты" }
+  ],
+  currency: [
+    { key: "RUB", label_ru: "RUB — Российский рубль", label_en: "RUB — Russian Ruble", desc: "Базовая валюта учёта" },
+    { key: "USD", label_ru: "USD — Доллар США", label_en: "USD — US Dollar", desc: "Внешний расчёт" },
+    { key: "EUR", label_ru: "EUR — Евро", label_en: "EUR — Euro", desc: "Европейский рынок" },
+    { key: "CNY", label_ru: "CNY — Китайский юань", label_en: "CNY — Chinese Yuan", desc: "Азиатский рынок" }
+  ]
+};
+
+const PREDICTIVE_TICKERS = [
+  { ticker: "SBER", name: "Сбербанк (об.)", type: "stock", price: 312.40 },
+  { ticker: "LKOH", name: "ЛУКОЙЛ", type: "stock", price: 7240.00 },
+  { ticker: "GAZP", name: "Газпром", type: "stock", price: 142.80 },
+  { ticker: "YDEX", name: "Яндекс МКПАО", type: "stock", price: 4180.00 },
+  { ticker: "OFZ-26238", name: "ОФЗ 26238 (погаш. 2041)", type: "ofz", price: 548.60 },
+  { ticker: "OFZ-26241", name: "ОФЗ 26241 (погаш. 2032)", type: "ofz", price: 812.30 },
+  { ticker: "TMOS", name: "БПИФ Т-Капитал Индекс МосБиржи", type: "etf", price: 6.42 },
+  { ticker: "SBGB", name: "БПИФ Первая — Гособлигации", type: "etf", price: 15.10 },
+  { ticker: "RU000A105TS", name: "РЖД 1Р-25 (облигация)", type: "bond", price: 965.00 }
+];
+
+let assets = [
+  { id: 1, ticker: "SBER", name: "Сбербанк (об.)", type: "stock", portfolio: "main", currency: "RUB", date: "2025-11-12", qty: 500, buyPrice: 274.20, curPrice: 312.40, avgRet: 21.8, vol: 24.5, mdd: -18.2, var95: -8.9, var99: -13.4, sharpe: 0.72, note: "Базовая банковская позиция." },
+  { id: 2, ticker: "LKOH", name: "ЛУКОЙЛ", type: "stock", portfolio: "div", currency: "RUB", date: "2025-09-04", qty: 25, buyPrice: 6680.00, curPrice: 7240.00, avgRet: 18.4, vol: 21.2, mdd: -15.6, var95: -7.4, var99: -11.2, sharpe: 0.68, note: "Высокая дивидендная доходность." },
+  { id: 3, ticker: "OFZ-26238", name: "ОФЗ 26238", type: "ofz", portfolio: "cons", currency: "RUB", date: "2025-06-18", qty: 250, buyPrice: 522.00, curPrice: 548.60, avgRet: 14.2, vol: 9.8, mdd: -7.9, var95: -3.2, var99: -5.1, sharpe: 0.94, note: "Длинный фиксированный купон." },
+  { id: 4, ticker: "TMOS", name: "БПИФ Индекс МосБиржи", type: "etf", portfolio: "main", currency: "RUB", date: "2026-01-15", qty: 18000, buyPrice: 5.95, curPrice: 6.42, avgRet: 16.5, vol: 17.8, mdd: -13.4, var95: -6.1, var99: -9.3, sharpe: 0.75, note: "Диверсифицированный фонд." },
+  { id: 5, ticker: "RU000A105TS", name: "РЖД 1Р-25", type: "bond", portfolio: "cons", currency: "RUB", date: "2025-08-22", qty: 120, buyPrice: 948.50, curPrice: 965.00, avgRet: 15.1, vol: 6.4, mdd: -4.2, var95: -1.9, var99: -3.0, sharpe: 1.12, note: "Корпоративная облигация AAA." },
+  { id: 6, ticker: "GAZP", name: "Газпром", type: "stock", portfolio: "div", currency: "RUB", date: "2026-02-02", qty: 700, buyPrice: 151.00, curPrice: 142.80, avgRet: 7.4, vol: 31.6, mdd: -29.4, var95: -12.1, var99: -17.8, sharpe: 0.19, note: "Повышенная волатильность." }
+];
+
+let lang = "ru";
+let selectedPortfolio = "all";
+let sortState = { key: "ticker", dir: "asc" };
+let editingId = null;
+let loadedTabs = { main: true, ops: false, history: false };
+let activeLookupKind = null;
+let compareIds = new Set([1, 3, 4, 6]);
+let authMode = "login";
+
+// ===================== HELPERS =====================
+function t(key) { return (I18N[lang] && I18N[lang][key]) || key; }
+function fmtMoney(v) {
+  return new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "en-US", { maximumFractionDigits: 0 }).format(v) + " ₽";
+}
+function fmtNum(v, d = 2) {
+  return new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+}
+function typeLabel(k) {
+  const item = LOOKUPS.type.find(x => x.key === k);
+  return item ? (lang === "ru" ? item.label_ru : item.label_en) : k;
+}
+function typeBadge(k) {
+  const cls = { stock: "b-stock", bond: "b-bond", etf: "b-etf", ofz: "b-ofz" }[k] || "b-stock";
+  return `<span class="badge ${cls}">${typeLabel(k)}</span>`;
+}
+function pfLabel(k) {
+  const item = LOOKUPS.portfolio.find(x => x.key === k);
+  return item ? (lang === "ru" ? item.label_ru : item.label_en) : k;
+}
+
+// ===================== NAVIGATION & I18N =====================
+function switchScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
+  if (name === "portfolio") renderPortfolio();
+  if (name === "assets") renderAssetsTable();
+  if (name === "analytics") renderAnalytics();
+}
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchScreen(b.dataset.screen)));
+
+function setLang(newLang) {
+  lang = newLang;
+  document.documentElement.lang = newLang;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === newLang));
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+  document.getElementById("authSubmitBtn").textContent = authMode === "login" ? t("btnSignIn") : t("btnRegister");
+  document.getElementById("assetSearch").placeholder = lang === "ru" ? "Поиск по тикеру или названию..." : "Search by ticker or name...";
+  renderPortfolio();
+  renderAssetsTable();
+  renderAnalytics();
+}
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+// ===================== PORTFOLIO SCREEN =====================
+function renderPortfolio() {
+  const pillsWrap = document.getElementById("portfolioPills");
+  const allBtn = `<button class="p-pill ${selectedPortfolio === 'all' ? 'active' : ''}" onclick="selectPf('all')">${t("allPortfolios")} (${assets.length})</button>`;
+  pillsWrap.innerHTML = allBtn + LOOKUPS.portfolio.map(p => {
+    const cnt = assets.filter(a => a.portfolio === p.key).length;
+    return `<button class="p-pill ${selectedPortfolio === p.key ? 'active' : ''}" onclick="selectPf('${p.key}')">${lang === "ru" ? p.label_ru : p.label_en} (${cnt})</button>`;
+  }).join("");
+
+  const list = selectedPortfolio === "all" ? assets : assets.filter(a => a.portfolio === selectedPortfolio);
+  const totalCur = list.reduce((s, a) => s + a.qty * a.curPrice, 0);
+  const totalBuy = list.reduce((s, a) => s + a.qty * a.buyPrice, 0);
+  const pnlPct = totalBuy > 0 ? ((totalCur - totalBuy) / totalBuy) * 100 : 0;
+  const wRet = totalCur > 0 ? list.reduce((s, a) => s + a.avgRet * (a.qty * a.curPrice / totalCur), 0) : 0;
+  const wVol = totalCur > 0 ? list.reduce((s, a) => s + a.vol * (a.qty * a.curPrice / totalCur), 0) : 0;
+  const wVar = totalCur > 0 ? list.reduce((s, a) => s + a.var95 * (a.qty * a.curPrice / totalCur), 0) : 0;
+  const wMdd = totalCur > 0 ? list.reduce((s, a) => s + a.mdd * (a.qty * a.curPrice / totalCur), 0) : 0;
+
+  document.getElementById("kpiTotal").textContent = fmtMoney(totalCur);
+  const kp = document.getElementById("kpiProfit");
+  kp.textContent = `${pnlPct >= 0 ? "+" : ""}${fmtNum(pnlPct, 1)}% ${lang === "ru" ? "к цене покупки" : "vs buy price"}`;
+  kp.className = "kpi-sub " + (pnlPct >= 0 ? "pos" : "neg");
+  document.getElementById("kpiReturn").textContent = `${fmtNum(wRet, 1)}%`;
+  document.getElementById("kpiVol").textContent = `${fmtNum(wVol, 1)}%`;
+  document.getElementById("kpiVar").textContent = `${fmtNum(wVar, 1)}%`;
+  document.getElementById("kpiMdd").textContent = `Max Drawdown: ${fmtNum(wMdd, 1)}%`;
+
+  // Detail Table
+  const tb = document.querySelector("#portfolioTable tbody");
+  tb.innerHTML = list.map(a => {
+    const val = a.qty * a.curPrice;
+    const pnl = ((a.curPrice - a.buyPrice) / a.buyPrice) * 100;
+    return `<tr>
+      <td><strong>${a.ticker}</strong></td>
+      <td>${a.name}</td>
+      <td>${typeBadge(a.type)}</td>
+      <td class="num">${a.qty}</td>
+      <td class="num">${fmtNum(a.curPrice)}</td>
+      <td class="num"><strong>${fmtMoney(val)}</strong></td>
+      <td class="num"><span class="${pnl >= 0 ? 'b-pos' : 'b-neg'}">${pnl >= 0 ? '+' : ''}${fmtNum(pnl, 1)}%</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-outline btn-icon" onclick="openAssetCard(${a.id}, true)" title="ReadOnly">👁</button>
+        <button class="btn btn-outline btn-icon" onclick="openAssetCard(${a.id}, false)" title="Edit">✎</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  drawPortfolioLineChart(totalCur);
+  drawPortfolioPieChart(list);
+}
+function selectPf(k) { selectedPortfolio = k; renderPortfolio(); }
+
+function drawPortfolioLineChart(currentVal) {
+  const svg = document.getElementById("portfolioLineChart");
+  const base = Math.max(100, currentVal / 1000);
+  const factors = [0.84, 0.87, 0.85, 0.89, 0.92, 0.90, 0.94, 0.97, 0.95, 0.98, 1.02, 1.0];
+  const months = lang === "ru"
+    ? ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"]
+    : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const vals = factors.map(f => base * f);
+  const minV = Math.min(...vals) * 0.96, maxV = Math.max(...vals) * 1.04;
+  const W = 600, H = 220, padL = 52, padR = 16, padT = 18, padB = 30;
+  const sx = i => padL + (i / 11) * (W - padL - padR);
+  const sy = v => padT + (1 - (v - minV) / (maxV - minV || 1)) * (H - padT - padB);
+  const pts = vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  const area = `${sx(0)},${H - padB} ${pts} ${sx(11)},${H - padB}`;
+
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (i / 4) * (H - padT - padB);
+    const v = maxV - (i / 4) * (maxV - minV);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3,4"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#94A3B8">${Math.round(v)}</text>`;
+  }
+  const labels = months.map((m, i) => `<text x="${sx(i)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="#94A3B8">${m}</text>`).join("");
+  const dots = vals.map((v, i) => `<circle cx="${sx(i)}" cy="${sy(v)}" r="3.5" fill="#2DD4BF" stroke="#07090F" stroke-width="1.5"/>`).join("");
+  svg.innerHTML = `<defs><linearGradient id="mirueLineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.32"/><stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.01"/></linearGradient></defs>${grid}<polygon points="${area}" fill="url(#mirueLineGrad)"/><polyline points="${pts}" fill="none" stroke="#2DD4BF" stroke-width="2.6" stroke-linejoin="round"/>${dots}${labels}`;
+}
+
+function drawPortfolioPieChart(list) {
+  const svg = document.getElementById("portfolioPieChart");
+  const groups = {};
+  let total = 0;
+  list.forEach(a => {
+    const v = a.qty * a.curPrice;
+    groups[a.type] = (groups[a.type] || 0) + v;
+    total += v;
+  });
+  const colors = { stock: "#818CF8", ofz: "#2DD4BF", etf: "#38BDF8", bond: "#FBBF24" };
+  const cx = 105, cy = 110, r = 78;
+  let angle = -Math.PI / 2, paths = "", legend = "", li = 0;
+  Object.entries(groups).forEach(([k, v]) => {
+    const frac = total > 0 ? v / total : 0;
+    const sweep = frac * Math.PI * 2;
+    const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+    angle += sweep;
+    const x2 = cx + r * Math.cos(angle), y2 = cy + r * Math.sin(angle);
+    const large = sweep > Math.PI ? 1 : 0;
+    paths += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[k] || '#94A3B8'}" stroke="#fff" stroke-width="2"/>`;
+    const ly = 56 + li * 30;
+    legend += `<rect x="215" y="${ly}" width="12" height="12" rx="3" fill="${colors[k] || '#94A3B8'}"/>`;
+    legend += `<text x="234" y="${ly + 10}" font-size="12" fill="#F1F5F9" font-weight="600">${typeLabel(k)}</text>`;
+    legend += `<text x="366" y="${ly + 10}" text-anchor="end" font-size="12" fill="#94A3B8">${(frac * 100).toFixed(1)}%</text>`;
+    li++;
+  });
+  svg.innerHTML = paths + `<circle cx="${cx}" cy="${cy}" r="42" fill="#fff"/>` +
+    `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#F1F5F9">${list.length} ${lang === "ru" ? "поз." : "pos."}</text>` + legend;
+}
+
+// ===================== ASSETS REGISTRY =====================
+function renderAssetsTable() {
+  const q = document.getElementById("assetSearch").value.trim().toLowerCase();
+  const fType = document.getElementById("filterType").value;
+  let data = assets.filter(a => {
+    const matchQ = !q || a.ticker.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
+    const matchT = !fType || a.type === fType;
+    return matchQ && matchT;
+  });
+  data.sort((a, b) => {
+    const av = a[sortState.key], bv = b[sortState.key];
+    const cmp = typeof av === "number" ? av - bv : String(av).localeCompare(String(bv));
+    return sortState.dir === "asc" ? cmp : -cmp;
+  });
+
+  document.querySelectorAll("#assetsTable thead th[data-sort]").forEach(th => {
+    const active = th.dataset.sort === sortState.key;
+    th.classList.toggle("sorted", active);
+    th.querySelector(".sort-ind").textContent = active ? (sortState.dir === "asc" ? "▲" : "▼") : "▲▼";
+  });
+
+  const tb = document.querySelector("#assetsTable tbody");
+  tb.innerHTML = data.map(a => `<tr>
+    <td><strong>${a.ticker}</strong></td>
+    <td>${a.name}</td>
+    <td>${typeBadge(a.type)}</td>
+    <td>${pfLabel(a.portfolio)}</td>
+    <td class="num">${a.qty}</td>
+    <td class="num">${fmtNum(a.buyPrice)}</td>
+    <td class="num">${fmtNum(a.curPrice)}</td>
+    <td class="num">${fmtNum(a.vol, 1)}%</td>
+    <td class="actions-cell">
+      <button class="btn btn-outline btn-icon" onclick="openAssetCard(${a.id}, true)" title="View (ReadOnly)">👁</button>
+      <button class="btn btn-outline btn-icon" onclick="openAssetCard(${a.id}, false)" title="Edit">✎</button>
+      <button class="btn btn-danger btn-icon" onclick="deleteAsset(${a.id})" title="Delete">✕</button>
+    </td>
+  </tr>`).join("");
+}
+
+document.querySelectorAll("#assetsTable thead th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (sortState.key === k) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+    else sortState = { key: k, dir: "asc" };
+    renderAssetsTable();
+  });
+});
+
+document.getElementById("assetSearch").addEventListener("input", e => {
+  renderAssetsTable();
+  const q = e.target.value.trim().toLowerCase();
+  const listEl = document.getElementById("searchAutocomplete");
+  if (!q) { listEl.classList.remove("open"); return; }
+  const matches = assets.filter(a => a.ticker.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+  if (!matches.length) { listEl.classList.remove("open"); return; }
+  listEl.innerHTML = matches.map(a => `<div class="ac-item" onclick="pickSearch('${a.ticker}')"><strong>${a.ticker}</strong><span class="ac-meta">${a.name}</span></div>`).join("");
+  listEl.classList.add("open");
+});
+function pickSearch(ticker) {
+  document.getElementById("assetSearch").value = ticker;
+  document.getElementById("searchAutocomplete").classList.remove("open");
+  renderAssetsTable();
+}
+document.getElementById("filterType").addEventListener("change", renderAssetsTable);
+function resetFilters() {
+  document.getElementById("assetSearch").value = "";
+  document.getElementById("filterType").value = "";
+  renderAssetsTable();
+}
+function deleteAsset(id) {
+  assets = assets.filter(a => a.id !== id);
+  compareIds.delete(id);
+  renderAssetsTable();
+  renderPortfolio();
+}
+function exportCSV() {
+  const rows = [["Ticker","Name","Type","Portfolio","Qty","BuyPrice","CurPrice","Vol%","VaR95%"]];
+  assets.forEach(a => rows.push([a.ticker, a.name, a.type, a.portfolio, a.qty, a.buyPrice, a.curPrice, a.vol, a.var95]));
+  const csv = rows.map(r => r.join(";")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mirue_assets.csv";
+  a.click();
+}
+
+// ===================== ASSET CARD, VALIDATION, READONLY & LAZY TABS =====================
+function openNewAsset() {
+  editingId = null;
+  document.getElementById("assetForm").reset();
+  document.getElementById("fType").value = "";
+  document.getElementById("fPortfolio").value = "main";
+  document.getElementById("fPortfolioDisplay").value = pfLabel("main");
+  document.getElementById("fCurrency").value = "RUB";
+  document.getElementById("fDate").value = "2026-12-27";
+  clearFormValidation();
+  document.getElementById("readonlyToggle").checked = false;
+  applyReadOnly(false);
+  resetLazyTabs();
+  switchScreen("card");
+  activateTab("main");
+}
+function openAssetCard(id, readonly) {
+  const a = assets.find(x => x.id === id);
+  if (!a) return;
+  editingId = id;
+  document.getElementById("fTicker").value = a.ticker;
+  document.getElementById("fName").value = a.name;
+  document.getElementById("fType").value = a.type;
+  document.getElementById("fTypeDisplay").value = typeLabel(a.type);
+  document.getElementById("fPortfolio").value = a.portfolio;
+  document.getElementById("fPortfolioDisplay").value = pfLabel(a.portfolio);
+  document.getElementById("fCurrency").value = a.currency;
+  document.getElementById("fDate").value = a.date;
+  document.getElementById("fQty").value = a.qty;
+  document.getElementById("fBuyPrice").value = a.buyPrice;
+  document.getElementById("fCurPrice").value = a.curPrice;
+  document.getElementById("fNote").value = a.note || "";
+  clearFormValidation();
+  document.getElementById("readonlyToggle").checked = readonly;
+  applyReadOnly(readonly);
+  resetLazyTabs();
+  switchScreen("card");
+  activateTab("main");
+}
+function resetLazyTabs() {
+  loadedTabs = { main: true, ops: false, history: false };
+  document.getElementById("status-ops").textContent = t("statusLazy");
+  document.getElementById("status-ops").classList.remove("loaded");
+  document.getElementById("status-history").textContent = t("statusLazy");
+  document.getElementById("status-history").classList.remove("loaded");
+}
+
+function applyReadOnly(isRo) {
+  document.querySelectorAll("#assetForm input, #assetForm textarea").forEach(el => {
+    if (el.id === "fTypeDisplay" || el.id === "fPortfolioDisplay" || el.id === "fCurrency") return;
+    el.readOnly = isRo;
+    el.disabled = isRo && el.type === "date";
+  });
+  ["btnLookupType","btnLookupPortfolio","btnLookupCurrency","btnSaveAsset"].forEach(id => {
+    document.getElementById(id).disabled = isRo;
+  });
+}
+document.getElementById("readonlyToggle").addEventListener("change", e => applyReadOnly(e.target.checked));
+
+// Tabs with lazy loading simulation
+document.querySelectorAll("#cardTabs .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+});
+function activateTab(tab) {
+  document.querySelectorAll("#cardTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+  if (tab === "main" || loadedTabs[tab]) return;
+
+  const statusEl = document.getElementById("status-" + tab);
+  const target = document.getElementById(tab === "ops" ? "opsContent" : "historyContent");
+  statusEl.textContent = t("statusLoading");
+  target.innerHTML = `<div class="lazy-loader"><div class="spinner"></div><span>${lang === "ru" ? "Отложенная загрузка данных вкладки через REST API..." : "Lazy-loading tab data via REST API..."}</span></div>`;
+  setTimeout(() => {
+    loadedTabs[tab] = true;
+    statusEl.textContent = t("statusLoaded");
+    statusEl.classList.add("loaded");
+    const a = assets.find(x => x.id === editingId) || assets[0];
+    if (tab === "ops") {
+      target.innerHTML = `<div class="table-wrap"><table><thead><tr><th>${lang === "ru" ? "Дата" : "Date"}</th><th>${lang === "ru" ? "Операция" : "Action"}</th><th class="num">${t("colQty")}</th><th class="num">${t("colBuyPrice")}</th><th class="num">${lang === "ru" ? "Сумма" : "Amount"}</th></tr></thead><tbody>
+        <tr><td>${a.date}</td><td><span class="badge b-bond">${lang === "ru" ? "Покупка" : "Buy"}</span></td><td class="num">${a.qty}</td><td class="num">${fmtNum(a.buyPrice)}</td><td class="num">${fmtMoney(a.qty * a.buyPrice)}</td></tr>
+        <tr><td>2026-07-10</td><td><span class="badge b-ofz">${lang === "ru" ? "Дивиденд / Купон" : "Dividend / Coupon"}</span></td><td class="num">—</td><td class="num">—</td><td class="num">${fmtMoney(a.qty * a.curPrice * 0.045)}</td></tr>
+      </tbody></table></div>`;
+    } else {
+      const prices = [0.89, 0.92, 0.95, 0.93, 0.98, 1.0].map(f => fmtNum(a.curPrice * f));
+      const dts = ["2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01"];
+      target.innerHTML = `<div class="table-wrap"><table><thead><tr><th>${lang === "ru" ? "Дата котировки" : "Quote Date"}</th><th>${t("colTicker")}</th><th class="num">${lang === "ru" ? "Цена закрытия" : "Close Price"}</th><th class="num">${lang === "ru" ? "Изм. за мес." : "MoM Change"}</th></tr></thead><tbody>` +
+        dts.map((d, i) => `<tr><td>${d}</td><td><strong>${a.ticker}</strong></td><td class="num">${prices[i]}</td><td class="num">${i === 0 ? "—" : (i === 3 ? '<span class="b-neg">-2.1%</span>' : '<span class="b-pos">+3.1%</span>')}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+    }
+  }, 450);
+}
+
+// Predictive ticker input inside Asset Card
+document.getElementById("fTicker").addEventListener("input", e => {
+  const q = e.target.value.trim().toUpperCase();
+  const listEl = document.getElementById("tickerAutocomplete");
+  if (!q || document.getElementById("readonlyToggle").checked) { listEl.classList.remove("open"); return; }
+  const matches = PREDICTIVE_TICKERS.filter(x => x.ticker.includes(q) || x.name.toUpperCase().includes(q));
+  if (!matches.length) { listEl.classList.remove("open"); return; }
+  listEl.innerHTML = matches.map(m => `<div class="ac-item" onclick="applyPredictive('${m.ticker}')"><strong>${m.ticker}</strong><span class="ac-meta">${m.name} · ${m.price}</span></div>`).join("");
+  listEl.classList.add("open");
+  validateField("fTicker");
+});
+function applyPredictive(ticker) {
+  const m = PREDICTIVE_TICKERS.find(x => x.ticker === ticker);
+  if (!m) return;
+  document.getElementById("fTicker").value = m.ticker;
+  document.getElementById("fName").value = m.name;
+  document.getElementById("fType").value = m.type;
+  document.getElementById("fTypeDisplay").value = typeLabel(m.type);
+  document.getElementById("fCurPrice").value = m.price;
+  document.getElementById("tickerAutocomplete").classList.remove("open");
+  ["fTicker","fName","fType","fCurPrice"].forEach(validateField);
+}
+
+// Stage 1 Live Validation
+function setErr(id, msg) {
+  const el = document.getElementById(id === "fType" ? "fTypeDisplay" : (id === "fPortfolio" ? "fPortfolioDisplay" : id));
+  const errEl = document.getElementById("err-" + id);
+  if (el) { el.classList.toggle("is-invalid", !!msg); el.classList.toggle("is-valid", !msg && !!el.value); }
+  if (errEl) errEl.textContent = msg;
+  return !msg;
+}
+function validateField(id) {
+  const v = document.getElementById(id).value.trim();
+  if (id === "fTicker") {
+    if (!v) return setErr(id, lang === "ru" ? "Обязательное поле" : "Required field");
+    if (!/^[A-Z0-9-]{2,15}$/i.test(v)) return setErr(id, lang === "ru" ? "2–15 латинских букв/цифр/дефис" : "2–15 alphanumeric chars or '-'");
+    return setErr(id, "");
+  }
+  if (id === "fName") return setErr(id, v.length < 2 ? (lang === "ru" ? "Введите наименование (мин. 2 символа)" : "Min 2 characters") : "");
+  if (id === "fType") return setErr(id, !v ? (lang === "ru" ? "Выберите тип из справочника" : "Select type from lookup") : "");
+  if (id === "fPortfolio") return setErr(id, !v ? (lang === "ru" ? "Выберите портфель" : "Select portfolio") : "");
+  if (id === "fDate") return setErr(id, !v ? (lang === "ru" ? "Укажите дату операции" : "Select date") : "");
+  if (id === "fQty") return setErr(id, !(Number(v) > 0 && Number.isInteger(Number(v))) ? (lang === "ru" ? "Целое число > 0" : "Positive integer") : "");
+  if (id === "fBuyPrice" || id === "fCurPrice") return setErr(id, !(Number(v) > 0) ? (lang === "ru" ? "Цена должна быть > 0" : "Price must be > 0") : "");
+  return true;
+}
+["fTicker","fName","fDate","fQty","fBuyPrice","fCurPrice"].forEach(id => {
+  document.getElementById(id).addEventListener("blur", () => validateField(id));
+  document.getElementById(id).addEventListener("input", () => validateField(id));
+});
+function clearFormValidation() {
+  const b = document.getElementById("assetValBanner");
+  b.className = "val-banner"; b.innerHTML = "";
+  document.querySelectorAll("#assetForm .is-invalid, #assetForm .is-valid").forEach(e => e.classList.remove("is-invalid","is-valid"));
+  document.querySelectorAll("#assetForm .field-error").forEach(e => e.textContent = "");
+}
+
+// Stage 2 Submit Validation
+document.getElementById("assetForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const fields = ["fTicker","fName","fType","fPortfolio","fDate","fQty","fBuyPrice","fCurPrice"];
+  const errs = [];
+  fields.forEach(f => { if (!validateField(f)) errs.push(f); });
+  const banner = document.getElementById("assetValBanner");
+  if (errs.length) {
+    banner.className = "val-banner error";
+    banner.innerHTML = `<strong>${lang === "ru" ? "Этап 2 (проверка при сохранении): обнаружены ошибки" : "Stage 2 (on-save check): validation failed"}</strong><ul>` +
+      errs.map(f => `<li>${document.querySelector(`[for="${f}"]`)?.textContent.replace("*","").replace("?","").trim() || f}</li>`).join("") + `</ul>`;
+    return;
+  }
+  const obj = {
+    id: editingId || (Math.max(0, ...assets.map(x => x.id)) + 1),
+    ticker: document.getElementById("fTicker").value.trim().toUpperCase(),
+    name: document.getElementById("fName").value.trim(),
+    type: document.getElementById("fType").value,
+    portfolio: document.getElementById("fPortfolio").value,
+    currency: document.getElementById("fCurrency").value,
+    date: document.getElementById("fDate").value,
+    qty: Number(document.getElementById("fQty").value),
+    buyPrice: Number(document.getElementById("fBuyPrice").value),
+    curPrice: Number(document.getElementById("fCurPrice").value),
+    avgRet: 15.0, vol: 18.0, mdd: -12.0, var95: -5.5, var99: -8.2, sharpe: 0.65,
+    note: document.getElementById("fNote").value.trim()
+  };
+  if (editingId) assets = assets.map(x => x.id === editingId ? { ...x, ...obj } : x);
+  else { assets.push(obj); editingId = obj.id; }
+  banner.className = "val-banner success";
+  banner.innerHTML = `✓ <strong>${obj.ticker}</strong> — ${lang === "ru" ? "данные прошли 2 этапа валидации и сохранены." : "passed 2-stage validation and saved."}`;
+  renderPortfolio(); renderAssetsTable();
+});
+
+// ===================== LOOKUP MODAL =====================
+function openLookup(kind) {
+  if (document.getElementById("readonlyToggle").checked) return;
+  activeLookupKind = kind;
+  const titles = { type: t("lblType"), portfolio: t("lblPortfolio"), currency: t("lblCurrency") };
+  document.getElementById("lookupModalTitle").textContent = titles[kind];
+  document.getElementById("lookupSearch").value = "";
+  renderLookupList();
+  document.getElementById("lookupModal").classList.add("open");
+}
+function closeLookup() { document.getElementById("lookupModal").classList.remove("open"); }
+function renderLookupList() {
+  const q = document.getElementById("lookupSearch").value.trim().toLowerCase();
+  const items = LOOKUPS[activeLookupKind].filter(x =>
+    x.key.toLowerCase().includes(q) || x.label_ru.toLowerCase().includes(q) || x.label_en.toLowerCase().includes(q)
+  );
+  document.getElementById("lookupList").innerHTML = items.map(x => `
+    <div class="lookup-item" onclick="pickLookup('${x.key}')">
+      <div><div class="lookup-key">${x.key} — ${lang === "ru" ? x.label_ru : x.label_en}</div><div class="field-hint">${x.desc}</div></div>
+      <span style="color:var(--accent); font-weight:700;">→</span>
+    </div>`).join("");
+}
+function pickLookup(key) {
+  if (activeLookupKind === "type") {
+    document.getElementById("fType").value = key;
+    document.getElementById("fTypeDisplay").value = typeLabel(key);
+    validateField("fType");
+  } else if (activeLookupKind === "portfolio") {
+    document.getElementById("fPortfolio").value = key;
+    document.getElementById("fPortfolioDisplay").value = pfLabel(key);
+    validateField("fPortfolio");
+  } else if (activeLookupKind === "currency") {
+    document.getElementById("fCurrency").value = key;
+  }
+  closeLookup();
+}
+
+// ===================== RISK ANALYTICS =====================
+function renderAnalytics() {
+  const conf = document.getElementById("varConfidence").value;
+  document.getElementById("compareChips").innerHTML = assets.map(a => {
+    const chk = compareIds.has(a.id);
+    return `<label class="c-chip ${chk ? 'checked' : ''}"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleCompare(${a.id})">${a.ticker}</label>`;
+  }).join("");
+  const sel = assets.filter(a => compareIds.has(a.id));
+  const banner = document.getElementById("analyticsBanner");
+  if (sel.length < 2) {
+    banner.className = "val-banner error";
+    banner.innerHTML = lang === "ru" ? "Для сравнительного анализа выберите минимум 2 актива." : "Select at least 2 assets for comparison.";
+  } else { banner.className = "val-banner"; banner.innerHTML = ""; }
+
+  document.querySelector("#analyticsTable tbody").innerHTML = sel.map(a => {
+    const vv = conf === "99" ? a.var99 : a.var95;
+    return `<tr>
+      <td><strong>${a.ticker}</strong></td>
+      <td>${typeBadge(a.type)}</td>
+      <td class="num b-pos">${fmtNum(a.avgRet, 1)}%</td>
+      <td class="num">${fmtNum(a.vol, 1)}%</td>
+      <td class="num b-neg">${fmtNum(a.mdd, 1)}%</td>
+      <td class="num b-neg">${fmtNum(vv, 1)}%</td>
+      <td class="num"><strong>${fmtNum(a.sharpe, 2)}</strong></td>
+    </tr>`;
+  }).join("");
+  drawRiskBarChart(sel);
+  drawRiskScatterChart(sel);
+}
+function toggleCompare(id) {
+  if (compareIds.has(id)) compareIds.delete(id); else compareIds.add(id);
+  renderAnalytics();
+}
+
+function drawRiskBarChart(sel) {
+  const svg = document.getElementById("riskBarChart");
+  if (!sel.length) { svg.innerHTML = ""; return; }
+  const W = 600, H = 230, padL = 44, padR = 16, padT = 26, padB = 34;
+  const maxV = Math.max(35, ...sel.map(a => Math.max(a.vol, Math.abs(a.mdd))));
+  const gw = (W - padL - padR) / sel.length;
+  const bw = Math.min(28, gw * 0.34);
+  let out = `<rect x="${padL}" y="6" width="10" height="10" fill="#818CF8" rx="2"/><text x="${padL+14}" y="15" font-size="11" fill="#CBD5E1">${t("colVol")}</text>`;
+  out += `<rect x="${padL+130}" y="6" width="10" height="10" fill="#FB7185" rx="2"/><text x="${padL+144}" y="15" font-size="11" fill="#CBD5E1">Max Drawdown (|%|)</text>`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (i / 4) * (H - padT - padB);
+    out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3,4"/>`;
+    out += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#94A3B8">${Math.round(maxV*(1-i/4))}%</text>`;
+  }
+  sel.forEach((a, i) => {
+    const cx = padL + i * gw + gw / 2;
+    const h1 = (a.vol / maxV) * (H - padT - padB);
+    const h2 = (Math.abs(a.mdd) / maxV) * (H - padT - padB);
+    out += `<rect x="${cx - bw - 2}" y="${H - padB - h1}" width="${bw}" height="${h1}" rx="3" fill="#818CF8"/>`;
+    out += `<rect x="${cx + 2}" y="${H - padB - h2}" width="${bw}" height="${h2}" rx="3" fill="#FB7185" fill-opacity="0.88"/>`;
+    out += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#F1F5F9">${a.ticker}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+function drawRiskScatterChart(sel) {
+  const svg = document.getElementById("riskScatterChart");
+  const W = 420, H = 230, padL = 46, padR = 20, padT = 18, padB = 34;
+  const maxX = 36, maxY = 26;
+  let out = `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#94A3B8"/>`;
+  out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#94A3B8"/>`;
+  out += `<text x="${(padL+W-padR)/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#94A3B8">${t("colVol")} (%)</text>`;
+  out += `<text x="14" y="${(padT+H-padB)/2}" text-anchor="middle" font-size="11" fill="#94A3B8" transform="rotate(-90 14 ${(padT+H-padB)/2})">${t("colAvgRet")} (%)</text>`;
+  sel.forEach(a => {
+    const x = padL + (a.vol / maxX) * (W - padL - padR);
+    const y = padT + (1 - a.avgRet / maxY) * (H - padT - padB);
+    out += `<circle cx="${x}" cy="${y}" r="8" fill="#2DD4BF" fill-opacity="0.9" stroke="#07090F" stroke-width="2"/>`;
+    out += `<text x="${x}" y="${y - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="#E2E8F0">${a.ticker}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+// ===================== AUTH SCREEN =====================
+function setAuthMode(m) {
+  authMode = m;
+  document.getElementById("authTabLogin").classList.toggle("active", m === "login");
+  document.getElementById("authTabReg").classList.toggle("active", m === "register");
+  document.getElementById("authNameField").style.display = m === "register" ? "flex" : "none";
+  document.getElementById("authConfirmField").style.display = m === "register" ? "flex" : "none";
+  document.getElementById("authSubmitBtn").textContent = m === "login" ? t("btnSignIn") : t("btnRegister");
+  document.getElementById("authBanner").className = "val-banner";
+}
+document.getElementById("authForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = document.getElementById("aEmail").value.trim();
+  const pass = document.getElementById("aPass").value;
+  let ok = true;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById("err-aEmail").textContent = lang === "ru" ? "Некорректный email" : "Invalid email"; ok = false; }
+  else document.getElementById("err-aEmail").textContent = "";
+  if (pass.length < 8 || !/\d/.test(pass)) { document.getElementById("err-aPass").textContent = lang === "ru" ? "Минимум 8 символов и цифра" : "Min 8 chars + 1 digit"; ok = false; }
+  else document.getElementById("err-aPass").textContent = "";
+  if (authMode === "register") {
+    if (document.getElementById("aName").value.trim().length < 2) { document.getElementById("err-aName").textContent = lang === "ru" ? "Укажите имя" : "Enter name"; ok = false; }
+    else document.getElementById("err-aName").textContent = "";
+    if (document.getElementById("aPass2").value !== pass) { document.getElementById("err-aPass2").textContent = lang === "ru" ? "Пароли не совпадают" : "Passwords do not match"; ok = false; }
+    else document.getElementById("err-aPass2").textContent = "";
+  }
+  const b = document.getElementById("authBanner");
+  if (!ok) {
+    b.className = "val-banner error";
+    b.textContent = lang === "ru" ? "Исправьте выделенные поля формы." : "Please fix highlighted fields.";
+  } else {
+    b.className = "val-banner success";
+    b.textContent = lang === "ru" ? "Проверка пройдена. Переход в кабинет (демо)." : "Validation passed. Signed in (demo).";
+  }
+});
+
+// Close autocomplete on outside click
+document.addEventListener("click", e => {
+  if (!e.target.closest(".field")) document.querySelectorAll(".autocomplete-list").forEach(el => el.classList.remove("open"));
+});
+
+// ===================== INIT & URL PARAM SUPPORT =====================
+const params = new URLSearchParams(window.location.search);
+if (params.get("lang") === "en") setLang("en");
+renderPortfolio();
+renderAssetsTable();
+renderAnalytics();
+if (params.get("screen")) {
+  const s = params.get("screen");
+  if (s === "card") openAssetCard(1, params.get("readonly") === "1");
+  else switchScreen(s);
+}
+if (params.get("valdemo") === "1") {
+  openNewAsset();
+  document.getElementById("fTicker").value = "s!";
+  document.getElementById("fQty").value = "-5";
+  document.getElementById("assetForm").dispatchEvent(new Event("submit"));
+}
+</script>
+</body>
+</html>
